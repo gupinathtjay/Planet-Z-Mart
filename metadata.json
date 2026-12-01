@@ -1,0 +1,6 @@
+{
+  "name": "Planet Z Mart",
+  "description": "Planet Z Mart — Premium Picks. Elevated Living. Curated gadgets, imported watches, laptop backpacks, and hardshell backpacks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
