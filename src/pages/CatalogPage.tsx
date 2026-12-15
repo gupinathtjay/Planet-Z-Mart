@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { ProductCard } from '../components/ProductCard';
+import { ProductCarousel } from '../components/ProductCarousel';
 import { filterAndSortProducts, type SortOption } from '../utils/commerce';
 
 export const CatalogPage: React.FC = () => {
@@ -285,11 +285,12 @@ export const CatalogPage: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <ProductCarousel
+              products={filteredProducts}
+              ariaLabel="Catalog Products"
+              desktopColumns={3}
+              resetKey={`${categorySlug}-${searchQuery}-${minPrice}-${maxPrice}-${inStockOnly}-${featuredOnly}-${bestSellersOnly}-${sortBy}`}
+            />
           )}
         </div>
       </div>

@@ -9,7 +9,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { ProductCard } from '../components/ProductCard';
+import { ProductCarousel } from '../components/ProductCarousel';
 import { storeApi } from '../services/api';
 
 export const HomePage: React.FC = () => {
@@ -182,11 +182,11 @@ export const HomePage: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <ProductCarousel
+            products={featuredProducts}
+            ariaLabel="Featured Products"
+            desktopColumns={4}
+          />
         )}
       </section>
 
@@ -270,11 +270,11 @@ export const HomePage: React.FC = () => {
             </a>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {bestSellers.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <ProductCarousel
+            products={bestSellers}
+            ariaLabel="Our Best Sellers"
+            desktopColumns={4}
+          />
         </section>
       )}
 

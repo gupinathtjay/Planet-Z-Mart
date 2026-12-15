@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Heart,
   Menu,
@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { resolveAnnouncementTickerMessages } from '../utils/carousel';
 
 export const Navbar: React.FC = () => {
   const {
@@ -23,20 +24,10 @@ export const Navbar: React.FC = () => {
   } = useStore();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [showAnnouncement, setShowAnnouncement] = useState(true);
 
-  const messages = settings?.announcementMessages?.length
-    ? settings.announcementMessages
-    : ['Welcome to Planet Z Mart — Premium Picks. Elevated Living.'];
-
-  useEffect(() => {
-    if (messages.length <= 1) return;
-    const timer = setInterval(() => {
-      setAnnouncementIndex((prev) => (prev + 1) % messages.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [messages.length]);
+  const messages = resolveAnnouncementTickerMessages(settings?.announcementMessages);
+  const tickerCycles = [0, 1, 2];
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -55,22 +46,70 @@ export const Navbar: React.FC = () => {
     navigate(path);
   };
 
+  const renderTickerCycle = (cycleKey: string, extraCycle: boolean) => (
+    <span
+      key={cycleKey}
+      className={`inline-flex items-center shrink-0 ${
+        extraCycle ? 'pzm-ticker-extra-cycle' : ''
+      }`}
+    >
+      {messages.map((msg, idx) => (
+        <span
+          key={`${cycleKey}-${idx}`}
+          className="inline-flex items-center whitespace-nowrap"
+        >
+          <span className="px-5 sm:px-7 text-[11px] sm:text-xs font-medium tracking-[0.04em] text-white/95">
+            {msg}
+          </span>
+          <span
+            aria-hidden="true"
+            className="text-[#D9B64E] text-[10px] select-none leading-none"
+          >
+            ✦
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+
   return (
     <div className="sticky top-0 z-40 print:hidden">
       {showAnnouncement && (
-        <div className="bg-[#070C1A] text-slate-200 border-b border-white/10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between text-xs">
-            <span className="hidden sm:inline text-[#D9B64E] font-medium tracking-wide whitespace-nowrap">
-              {settings?.tagline || 'Premium Picks. Elevated Living.'}
-            </span>
-            <p className="truncate text-center flex-1 px-2 text-slate-200 font-normal">
-              {messages[announcementIndex % messages.length]}
-            </p>
+        <div
+          role="region"
+          aria-label="Store Announcements"
+          className="pzm-ticker relative bg-[#070C1A] text-white border-b border-white/10 h-8 overflow-hidden flex items-center"
+        >
+          <div className="relative flex-1 min-w-0 h-full flex items-center overflow-hidden">
+            <div className="pzm-ticker-track items-center">
+              <div className="flex items-center shrink-0">
+                {tickerCycles.map((cycle) =>
+                  renderTickerCycle(`primary-${cycle}`, cycle > 0)
+                )}
+              </div>
+              <div className="pzm-ticker-clone flex items-center shrink-0" aria-hidden="true">
+                {tickerCycles.map((cycle) =>
+                  renderTickerCycle(`clone-${cycle}`, true)
+                )}
+              </div>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#070C1A] to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#070C1A] to-transparent"
+            />
+          </div>
+
+          <div className="shrink-0 h-full bg-[#070C1A] pl-1 pr-2 sm:pr-4 flex items-center z-10">
             <button
               type="button"
               onClick={() => setShowAnnouncement(false)}
               aria-label="Dismiss announcement"
-              className="text-slate-400 hover:text-white transition-colors p-1 shrink-0"
+              className="text-slate-400 hover:text-[#D9B64E] transition-colors p-1 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D9B64E]"
             >
               <X className="w-3.5 h-3.5" />
             </button>

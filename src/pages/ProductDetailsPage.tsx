@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { productsApi, storeApi } from '../services/api';
-import { ProductCard } from '../components/ProductCard';
+import { ProductCarousel } from '../components/ProductCarousel';
 import {
   calculateDiscountPercent,
   formatBDT,
@@ -707,11 +707,12 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ slug }) 
           <h2 className="font-display text-2xl font-bold text-[#0B132B] mb-6">
             Related Products
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {related.map((item) => (
-              <ProductCard key={item.id} product={item} />
-            ))}
-          </div>
+          <ProductCarousel
+            products={related}
+            ariaLabel="Related Products"
+            desktopColumns={4}
+            resetKey={product.id}
+          />
         </section>
       )}
     </div>
