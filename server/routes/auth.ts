@@ -28,9 +28,9 @@ function sanitizeUser(user: UserRecord): User {
 
 authRouter.post('/register', authRateLimiter, (req, res) => {
   const { name, email, phone, password } = req.body ?? {};
-  const cleanName = String(name ?? '').trim();
-  const cleanEmail = String(email ?? '').trim().toLowerCase();
-  const cleanPhone = String(phone ?? '').trim();
+  const cleanName = String(name ?? '').trim().slice(0, 100);
+  const cleanEmail = String(email ?? '').trim().toLowerCase().slice(0, 160);
+  const cleanPhone = String(phone ?? '').trim().slice(0, 32);
   const rawPassword = String(password ?? '');
 
   if (cleanName.length < 2) {
@@ -41,8 +41,8 @@ authRouter.post('/register', authRateLimiter, (req, res) => {
     res.status(400).json({ error: 'Please provide a valid email address.' });
     return;
   }
-  if (rawPassword.length < 6) {
-    res.status(400).json({ error: 'Password must be at least 6 characters long.' });
+  if (rawPassword.length < 6 || rawPassword.length > 128) {
+    res.status(400).json({ error: 'Password must be between 6 and 128 characters long.' });
     return;
   }
 
@@ -110,8 +110,8 @@ authRouter.get('/me', requireAuth, (req: AuthenticatedRequest, res) => {
 
 authRouter.put('/profile', requireAuth, (req: AuthenticatedRequest, res) => {
   const { name, phone, currentPassword, newPassword } = req.body ?? {};
-  const cleanName = String(name ?? '').trim();
-  const cleanPhone = String(phone ?? '').trim();
+  const cleanName = String(name ?? '').trim().slice(0, 100);
+  const cleanPhone = String(phone ?? '').trim().slice(0, 32);
 
   if (cleanName.length < 2) {
     res.status(400).json({ error: 'Name must be at least 2 characters.' });
@@ -127,10 +127,11 @@ authRouter.put('/profile', requireAuth, (req: AuthenticatedRequest, res) => {
         if (!currentPassword || !bcrypt.compareSync(String(currentPassword), user.passwordHash)) {
           throw new Error('Current password is incorrect.');
         }
-        if (String(newPassword).length < 6) {
-          throw new Error('New password must be at least 6 characters.');
+        const nextPw = String(newPassword);
+        if (nextPw.length < 6 || nextPw.length > 128) {
+          throw new Error('New password must be between 6 and 128 characters.');
         }
-        user.passwordHash = bcrypt.hashSync(String(newPassword), 10);
+        user.passwordHash = bcrypt.hashSync(nextPw, 10);
       }
       user.name = cleanName;
       user.phone = cleanPhone;
@@ -175,15 +176,23 @@ authRouter.post('/addresses', requireAuth, (req: AuthenticatedRequest, res) => {
     return;
   }
 
+  const existingCount = db
+    .read()
+    .addresses.filter((a) => a.userId === req.authUser!.id).length;
+  if (existingCount >= 15) {
+    res.status(400).json({ error: 'Maximum of 15 saved delivery addresses reached.' });
+    return;
+  }
+
   const newAddress: Address = {
     id: `addr-${crypto.randomUUID()}`,
     userId: req.authUser!.id,
-    label: String(label ?? 'Delivery Address').trim(),
-    recipientName: String(recipientName).trim(),
-    phone: String(phone).trim(),
-    streetAddress: String(streetAddress).trim(),
-    city: String(city).trim(),
-    postalCode: String(postalCode ?? '').trim(),
+    label: String(label ?? 'Delivery Address').trim().slice(0, 60),
+    recipientName: String(recipientName).trim().slice(0, 100),
+    phone: String(phone).trim().slice(0, 32),
+    streetAddress: String(streetAddress).trim().slice(0, 240),
+    city: String(city).trim().slice(0, 60),
+    postalCode: String(postalCode ?? '').trim().slice(0, 20),
     isDefault: Boolean(isDefault),
   };
 

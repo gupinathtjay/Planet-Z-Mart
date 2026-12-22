@@ -11,6 +11,7 @@ import {
   extractProductFromUrl,
 } from '../services/productExtractor';
 import { sanitizeHref, sanitizeImageUrl } from '../../src/utils/commerce';
+import { hasValidImageSignature } from '../utils/fileValidation';
 import type { AdminAnalytics, OrderStatus, PaymentMethodId } from '../../src/types/store';
 
 export const adminRouter = Router();
@@ -419,14 +420,28 @@ adminRouter.post('/products/extract-from-screenshots', (req, res) => {
       return;
     }
 
-    const uploadedFiles = Array.isArray(req.files)
-      ? req.files.map((f) => ({
-          filename: f.filename,
-          path: f.path,
-          mimetype: f.mimetype,
-          originalname: f.originalname,
-        }))
-      : [];
+    const rawFiles = Array.isArray(req.files) ? req.files : [];
+    const invalidFiles = rawFiles.filter((f) => !hasValidImageSignature(f.path));
+    if (invalidFiles.length > 0) {
+      for (const f of rawFiles) {
+        try {
+          fs.unlinkSync(f.path);
+        } catch {
+          // Ignore cleanup errors
+        }
+      }
+      res.status(400).json({
+        error: 'One or more uploaded screenshots are not valid JPG, PNG, or WebP images.',
+      });
+      return;
+    }
+
+    const uploadedFiles = rawFiles.map((f) => ({
+      filename: f.filename,
+      path: f.path,
+      mimetype: f.mimetype,
+      originalname: f.originalname,
+    }));
 
     const body = req.body ?? {};
     const featuresText = String(body.features ?? '');

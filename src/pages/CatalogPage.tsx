@@ -31,12 +31,9 @@ export const CatalogPage: React.FC = () => {
   useEffect(() => {
     setCategorySlug(searchParams.get('category') || 'all');
     setSearchQuery(searchParams.get('search') || '');
-    if (searchParams.get('sort')) {
-      setSortBy(searchParams.get('sort') as SortOption);
-    }
-    if (searchParams.get('featured') === 'true') {
-      setFeaturedOnly(true);
-    }
+    const nextSort = searchParams.get('sort') as SortOption | null;
+    setSortBy(nextSort || 'featured');
+    setFeaturedOnly(searchParams.get('featured') === 'true');
   }, [searchParams]);
 
   const filteredProducts = useMemo(

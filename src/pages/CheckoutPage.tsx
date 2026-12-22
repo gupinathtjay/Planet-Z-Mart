@@ -53,6 +53,12 @@ export const CheckoutPage: React.FC = () => {
   const enabledPayments = (settings?.paymentMethods ?? []).filter((pm) => pm.enabled);
   const selectedPaymentObj = enabledPayments.find((pm) => pm.id === paymentMethod);
 
+  useEffect(() => {
+    if (enabledPayments.length > 0 && !enabledPayments.some((pm) => pm.id === paymentMethod)) {
+      setPaymentMethod(enabledPayments[0].id);
+    }
+  }, [enabledPayments, paymentMethod]);
+
   const totals = calculateCartTotals({
     items: cart,
     city,

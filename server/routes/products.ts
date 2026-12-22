@@ -15,6 +15,7 @@ import {
   sanitizeImageUrl,
   type SortOption,
 } from '../../src/utils/commerce';
+import { hasValidImageSignature } from '../utils/fileValidation';
 import type {
   Product,
   ProductSellerInfo,
@@ -234,6 +235,15 @@ productsRouter.post('/upload-image', requireAdmin, (req, res) => {
     }
     if (!req.file) {
       res.status(400).json({ error: 'Please select an image file to upload.' });
+      return;
+    }
+    if (!hasValidImageSignature(req.file.path)) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch {
+        // Ignore cleanup errors
+      }
+      res.status(400).json({ error: 'Uploaded file content is not a valid JPG, PNG, or WebP image.' });
       return;
     }
     res.status(201).json({ url: `/uploads/${req.file.filename}` });
