@@ -1,6 +1,7 @@
 import React from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { sanitizeHref } from '../utils/commerce';
 
 export const Footer: React.FC = () => {
   const { settings, categories, navigate } = useStore();
@@ -37,7 +38,7 @@ export const Footer: React.FC = () => {
           </p>
           <div className="flex items-center gap-4 pt-1 text-xs font-medium">
             <a
-              href={settings?.socialLinks?.facebook || 'https://facebook.com'}
+              href={sanitizeHref(settings?.socialLinks?.facebook, 'https://facebook.com')}
               target="_blank"
               rel="noreferrer"
               className="text-slate-400 hover:text-[#D9B64E] transition-colors"
@@ -46,7 +47,7 @@ export const Footer: React.FC = () => {
             </a>
             <span className="text-slate-600">·</span>
             <a
-              href={settings?.socialLinks?.instagram || 'https://instagram.com'}
+              href={sanitizeHref(settings?.socialLinks?.instagram, 'https://instagram.com')}
               target="_blank"
               rel="noreferrer"
               className="text-slate-400 hover:text-[#D9B64E] transition-colors"
@@ -55,7 +56,7 @@ export const Footer: React.FC = () => {
             </a>
             <span className="text-slate-600">·</span>
             <a
-              href={settings?.socialLinks?.youtube || 'https://youtube.com'}
+              href={sanitizeHref(settings?.socialLinks?.youtube, 'https://youtube.com')}
               target="_blank"
               rel="noreferrer"
               className="text-slate-400 hover:text-[#D9B64E] transition-colors"

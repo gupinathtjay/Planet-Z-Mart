@@ -43,10 +43,22 @@ async function startServer() {
       .send('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n');
   });
 
+  const escapeXml = (value: string) =>
+    value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+
   app.get('/sitemap.xml', (req, res) => {
-    const baseUrl =
-      process.env.APP_URL?.replace(/\/+$/, '') ||
-      `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
+    const rawHost = String(req.get('host') || 'localhost:3000');
+    const safeHost = /^[a-zA-Z0-9.:-]+$/.test(rawHost) ? rawHost : 'localhost:3000';
+    const configuredUrl = process.env.APP_URL?.trim().replace(/\/+$/, '');
+    const safeBaseUrl =
+      configuredUrl && /^https?:\/\//i.test(configuredUrl)
+        ? configuredUrl
+        : `${req.protocol === 'https' ? 'https' : 'http'}://${safeHost}`;
     const snapshot = db.read();
     const staticPaths = [
       '/',
@@ -66,7 +78,7 @@ async function startServer() {
       .map((p) => `/product/${encodeURIComponent(p.slug)}`);
 
     const urls = [...staticPaths, ...categoryPaths, ...productPaths]
-      .map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`)
+      .map((p) => `  <url><loc>${escapeXml(`${safeBaseUrl}${p}`)}</loc></url>`)
       .join('\n');
 
     res

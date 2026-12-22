@@ -7,6 +7,43 @@ import type {
   StoreSettings,
 } from '../types/store';
 
+export function sanitizeHref(raw: string | undefined | null, fallback = '/'): string {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('#')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
+export function sanitizeImageUrl(raw: string | undefined | null, fallback = ''): string {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
 export function formatBDT(amount: number): string {
   const rounded = Math.round(Number.isFinite(amount) ? amount : 0);
   return `৳${rounded.toLocaleString('en-US')}`;

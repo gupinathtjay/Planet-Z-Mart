@@ -33,7 +33,7 @@ import {
   type ProductImporterMode,
 } from '../components/ScreenshotImportModal';
 import { useStore } from '../context/StoreContext';
-import { adminApi, ordersApi, productsApi } from '../services/api';
+import { adminApi, ordersApi, productsApi, storeApi } from '../services/api';
 import {
   formatBDT,
   getOrderStatusLabel,
@@ -140,7 +140,7 @@ export const AdminDashboardPage: React.FC = () => {
         adminApi.subscribers(),
         adminApi.messages(),
         adminApi.reviews(),
-        fetch('/api/store/bootstrap').then((r) => r.json()),
+        storeApi.bootstrap(),
       ]);
       setAnalytics(analyticsRes.analytics);
       setProducts(productsRes.products);

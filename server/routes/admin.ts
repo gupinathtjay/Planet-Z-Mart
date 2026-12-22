@@ -10,7 +10,8 @@ import {
   extractProductFromScreenshots,
   extractProductFromUrl,
 } from '../services/productExtractor';
-import type { AdminAnalytics, OrderStatus } from '../../src/types/store';
+import { sanitizeHref, sanitizeImageUrl } from '../../src/utils/commerce';
+import type { AdminAnalytics, OrderStatus, PaymentMethodId } from '../../src/types/store';
 
 export const adminRouter = Router();
 
@@ -195,8 +196,8 @@ adminRouter.put('/promotions/:id', (req, res) => {
     if (body.title !== undefined) promo.title = String(body.title).trim();
     if (body.subtitle !== undefined) promo.subtitle = String(body.subtitle).trim();
     if (body.ctaLabel !== undefined) promo.ctaLabel = String(body.ctaLabel).trim();
-    if (body.ctaLink !== undefined) promo.ctaLink = String(body.ctaLink).trim();
-    if (body.imageUrl !== undefined) promo.imageUrl = String(body.imageUrl).trim();
+    if (body.ctaLink !== undefined) promo.ctaLink = sanitizeHref(body.ctaLink, '/shop');
+    if (body.imageUrl !== undefined) promo.imageUrl = sanitizeImageUrl(body.imageUrl, promo.imageUrl);
     if (body.discountCode !== undefined)
       promo.discountCode = String(body.discountCode).trim().toUpperCase();
     if (body.discountPercent !== undefined)
@@ -224,10 +225,11 @@ adminRouter.post('/promotions', (req, res) => {
     title: String(body.title).trim(),
     subtitle: String(body.subtitle ?? '').trim(),
     ctaLabel: String(body.ctaLabel ?? 'Shop Now').trim(),
-    ctaLink: String(body.ctaLink ?? '/shop').trim(),
-    imageUrl:
-      String(body.imageUrl ?? '').trim() ||
-      '/src/assets/images/promo_upgrade_banner_1794926560929.jpg',
+    ctaLink: sanitizeHref(body.ctaLink, '/shop'),
+    imageUrl: sanitizeImageUrl(
+      body.imageUrl,
+      '/src/assets/images/promo_upgrade_banner_1794926560929.jpg'
+    ),
     discountCode: String(body.discountCode ?? '').trim().toUpperCase(),
     discountPercent: Math.min(80, Math.max(0, Number(body.discountPercent) || 0)),
     isActive: body.isActive !== false,
@@ -362,13 +364,35 @@ adminRouter.put('/settings', (req, res) => {
       s.freeDeliveryThreshold = Math.max(0, Number(body.freeDeliveryThreshold) || 0);
     }
     if (Array.isArray(body.paymentMethods)) {
-      s.paymentMethods = body.paymentMethods;
+      const validIds: PaymentMethodId[] = ['cod', 'bkash', 'nagad', 'bank_transfer'];
+      s.paymentMethods = body.paymentMethods
+        .filter((pm: unknown) => pm && typeof pm === 'object')
+        .map((pm: Record<string, unknown>) => ({
+          id: validIds.includes(pm.id as PaymentMethodId)
+            ? (pm.id as PaymentMethodId)
+            : 'cod',
+          name: String(pm.name ?? '').trim(),
+          description: String(pm.description ?? '').trim(),
+          instructions: String(pm.instructions ?? '').trim(),
+          enabled: Boolean(pm.enabled),
+        }))
+        .filter((pm: { name: string }) => pm.name.length > 0);
     }
-    if (body.socialLinks) {
-      s.socialLinks = { ...s.socialLinks, ...body.socialLinks };
+    if (body.socialLinks && typeof body.socialLinks === 'object') {
+      const sl = body.socialLinks as Record<string, unknown>;
+      s.socialLinks = {
+        facebook: sanitizeHref(String(sl.facebook ?? s.socialLinks.facebook), 'https://facebook.com'),
+        instagram: sanitizeHref(String(sl.instagram ?? s.socialLinks.instagram), 'https://instagram.com'),
+        youtube: sanitizeHref(String(sl.youtube ?? s.socialLinks.youtube), 'https://youtube.com'),
+      };
     }
-    if (body.policies) {
-      s.policies = { ...s.policies, ...body.policies };
+    if (body.policies && typeof body.policies === 'object') {
+      const pol = body.policies as Record<string, unknown>;
+      s.policies = {
+        privacy: pol.privacy !== undefined ? String(pol.privacy) : s.policies.privacy,
+        terms: pol.terms !== undefined ? String(pol.terms) : s.policies.terms,
+        returns: pol.returns !== undefined ? String(pol.returns) : s.policies.returns,
+      };
     }
     if (body.defaultSellerInfo && typeof body.defaultSellerInfo === 'object') {
       const ds = body.defaultSellerInfo as Record<string, unknown>;

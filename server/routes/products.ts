@@ -4,8 +4,17 @@ import path from 'node:path';
 import { Router } from 'express';
 import multer from 'multer';
 import { db } from '../database/db';
-import { optionalAuth, requireAdmin, type AuthenticatedRequest } from '../middleware/auth';
-import { filterAndSortProducts, type SortOption } from '../../src/utils/commerce';
+import {
+  optionalAuth,
+  publicWriteRateLimiter,
+  requireAdmin,
+  type AuthenticatedRequest,
+} from '../middleware/auth';
+import {
+  filterAndSortProducts,
+  sanitizeImageUrl,
+  type SortOption,
+} from '../../src/utils/commerce';
 import type {
   Product,
   ProductSellerInfo,
@@ -122,9 +131,10 @@ productsRouter.post('/categories', requireAdmin, (req, res) => {
     name: cleanName,
     slug,
     description: String(description ?? '').trim(),
-    imageUrl:
-      String(imageUrl ?? '').trim() ||
-      '/src/assets/images/prod_gadget_earbuds_1794926562068.jpg',
+    imageUrl: sanitizeImageUrl(
+      String(imageUrl ?? '').trim(),
+      '/src/assets/images/prod_gadget_earbuds_1794926562068.jpg'
+    ),
     sortOrder: db.read().categories.length + 1,
   };
 
@@ -154,22 +164,24 @@ productsRouter.get('/:slugOrId', (req, res) => {
   res.json({ product, related, reviews });
 });
 
-productsRouter.post('/:id/reviews', optionalAuth, (req: AuthenticatedRequest, res) => {
+productsRouter.post('/:id/reviews', publicWriteRateLimiter, optionalAuth, (req: AuthenticatedRequest, res) => {
   const { id } = req.params;
   const { authorName, rating, comment } = req.body ?? {};
   const numRating = Number(rating);
+  const cleanComment = String(comment ?? '').trim().slice(0, 2000);
 
   if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
     res.status(400).json({ error: 'Rating must be between 1 and 5.' });
     return;
   }
-  if (!comment || String(comment).trim().length < 5) {
+  if (cleanComment.length < 5) {
     res.status(400).json({ error: 'Please write a short review (at least 5 characters).' });
     return;
   }
 
-  const cleanAuthor =
-    req.authUser?.name || String(authorName ?? '').trim() || 'Verified Shopper';
+  const cleanAuthor = (
+    req.authUser?.name || String(authorName ?? '').trim() || 'Verified Shopper'
+  ).slice(0, 80);
 
   let createdReview: Review | null = null;
   let updatedProduct: Product | null = null;
@@ -185,7 +197,7 @@ productsRouter.post('/:id/reviews', optionalAuth, (req: AuthenticatedRequest, re
         authorName: cleanAuthor,
         authorLocation: 'Bangladesh',
         rating: numRating,
-        comment: String(comment).trim(),
+        comment: cleanComment,
         isDemo: false,
         createdAt: new Date().toISOString(),
       };
@@ -278,11 +290,11 @@ productsRouter.post('/', requireAdmin, (req, res) => {
     : [];
 
   const images: string[] = Array.isArray(body.images)
-    ? body.images.map((img: string) => String(img).trim()).filter(Boolean)
+    ? body.images.map((img: string) => sanitizeImageUrl(img)).filter(Boolean)
     : [];
 
   const showcaseImages: string[] = Array.isArray(body.showcaseImages)
-    ? body.showcaseImages.map((img: string) => String(img).trim()).filter(Boolean)
+    ? body.showcaseImages.map((img: string) => sanitizeImageUrl(img)).filter(Boolean)
     : [];
 
   const sellerInfo = sanitizeSellerInfo(body.sellerInfo);
@@ -303,7 +315,12 @@ productsRouter.post('/', requireAdmin, (req, res) => {
     stock,
     isAvailable: body.isAvailable !== false,
     isFeatured: Boolean(body.isFeatured),
-    featuredOrder: Number(body.featuredOrder ?? snapshot.products.length + 1),
+    featuredOrder: Math.max(
+      1,
+      Number.isFinite(Number(body.featuredOrder))
+        ? Math.floor(Number(body.featuredOrder))
+        : snapshot.products.length + 1
+    ),
     isBestSeller: Boolean(body.isBestSeller),
     salesCount: 0,
     rating: null,
@@ -385,8 +402,12 @@ productsRouter.put('/:id', requireAdmin, (req, res) => {
         product.description = String(body.description).trim();
       if (body.isAvailable !== undefined) product.isAvailable = Boolean(body.isAvailable);
       if (body.isFeatured !== undefined) product.isFeatured = Boolean(body.isFeatured);
-      if (body.featuredOrder !== undefined)
-        product.featuredOrder = Number(body.featuredOrder);
+      if (body.featuredOrder !== undefined) {
+        const numOrder = Number(body.featuredOrder);
+        if (Number.isFinite(numOrder) && numOrder >= 1) {
+          product.featuredOrder = Math.floor(numOrder);
+        }
+      }
       if (body.isBestSeller !== undefined)
         product.isBestSeller = Boolean(body.isBestSeller);
       if (body.isDemoData !== undefined) product.isDemoData = Boolean(body.isDemoData);
@@ -395,14 +416,14 @@ productsRouter.put('/:id', requireAdmin, (req, res) => {
 
       if (Array.isArray(body.images)) {
         const cleanImages = body.images
-          .map((img: string) => String(img).trim())
+          .map((img: string) => sanitizeImageUrl(img))
           .filter(Boolean);
         if (cleanImages.length > 0) product.images = cleanImages;
       }
 
       if (Array.isArray(body.showcaseImages)) {
         product.showcaseImages = body.showcaseImages
-          .map((img: string) => String(img).trim())
+          .map((img: string) => sanitizeImageUrl(img))
           .filter(Boolean);
       }
 
@@ -448,6 +469,11 @@ productsRouter.delete('/:id', requireAdmin, (req, res) => {
 
   db.update((draft) => {
     draft.products = draft.products.filter((p) => p.id !== id);
+    for (const user of draft.users) {
+      if (Array.isArray(user.wishlistProductIds) && user.wishlistProductIds.includes(id)) {
+        user.wishlistProductIds = user.wishlistProductIds.filter((wid) => wid !== id);
+      }
+    }
   });
 
   res.json({ success: true });

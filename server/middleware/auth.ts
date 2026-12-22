@@ -138,3 +138,11 @@ export const orderRateLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many order requests. Please wait a moment.' },
 });
+
+export const publicWriteRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many submissions. Please wait a minute and try again.' },
+});

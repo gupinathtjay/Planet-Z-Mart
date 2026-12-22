@@ -6,6 +6,8 @@ import {
   filterAndSortProducts,
   formatBDT,
   resolveProductDetailTabs,
+  sanitizeHref,
+  sanitizeImageUrl,
   SPECIFICATION_TEMPLATES,
 } from './commerce';
 import type { Product } from '../types/store';
@@ -164,4 +166,19 @@ test('resolveProductDetailTabs works for watches, bags, and products with fallba
   assert.equal(bagTabs.sellerRows.find((r) => r.label === 'Store Name')?.value, 'Planet Z Mart');
   assert.ok(SPECIFICATION_TEMPLATES.watch.includes('Movement Model'));
   assert.ok(SPECIFICATION_TEMPLATES.bag.includes('Laptop Compartment Size'));
+});
+
+test('sanitizeHref and sanitizeImageUrl block unsafe schemes and allow safe URLs', () => {
+  assert.equal(sanitizeHref('/shop?category=watches'), '/shop?category=watches');
+  assert.equal(sanitizeHref('#featured-products'), '#featured-products');
+  assert.equal(sanitizeHref('https://planetzmart.com/about'), 'https://planetzmart.com/about');
+  assert.equal(sanitizeHref('javascript:alert(1)', '/shop'), '/shop');
+  assert.equal(sanitizeHref('data:text/html,<script>alert(1)</script>', '/shop'), '/shop');
+  assert.equal(sanitizeHref('//evil.example/path', '/shop'), '/shop');
+
+  assert.equal(sanitizeImageUrl('/uploads/item.png'), '/uploads/item.png');
+  assert.equal(sanitizeImageUrl('https://cdn.example.com/item.jpg'), 'https://cdn.example.com/item.jpg');
+  assert.equal(sanitizeImageUrl('javascript:alert(1)'), '');
+  assert.equal(sanitizeImageUrl('data:image/svg+xml,<svg/>'), '');
+  assert.equal(sanitizeImageUrl('//evil.example/img.png'), '');
 });

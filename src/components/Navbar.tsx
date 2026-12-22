@@ -165,7 +165,7 @@ export const Navbar: React.FC = () => {
           {/* Zone 2: Single-line Navigation Links */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600"
+            className="hidden lg:flex items-center gap-3 xl:gap-6 text-xs xl:text-sm font-medium text-slate-600"
           >
             {navItems.map((item) => {
               const isActive =
@@ -228,7 +228,7 @@ export const Navbar: React.FC = () => {
                   e.preventDefault();
                   handleNav('/admin');
                 }}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0B132B] bg-amber-50 border border-[#C59B27]/40 rounded-md hover:bg-amber-100 transition-colors whitespace-nowrap shrink-0"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 text-xs font-semibold text-[#0B132B] bg-amber-50 border border-[#C59B27]/40 rounded-md hover:bg-amber-100 transition-colors whitespace-nowrap shrink-0"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-[#9A6F08]" />
                 <span>Admin</span>
@@ -242,10 +242,10 @@ export const Navbar: React.FC = () => {
                 handleNav(user ? '/account' : '/login');
               }}
               aria-label={user ? `Account (${user.name})` : 'Login or Register'}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-[#0B132B] hover:bg-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 text-xs font-medium text-slate-700 hover:text-[#0B132B] hover:bg-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0"
             >
               <UserIcon className="w-4 h-4" />
-              <span>{user ? user.name.split(' ')[0] : 'Account'}</span>
+              <span className="hidden xl:inline">{user ? user.name.split(' ')[0] : 'Account'}</span>
             </a>
 
             <button

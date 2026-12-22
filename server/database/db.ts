@@ -13,8 +13,20 @@ function createSeedDatabase(): DatabaseSchema {
   const daysAgo = (days: number) =>
     new Date(now.getTime() - days * 86400_000).toISOString();
 
-  const adminPasswordHash = bcrypt.hashSync('Admin@123', 10);
-  const customerPasswordHash = bcrypt.hashSync('Customer@123', 10);
+  const adminPassword =
+    process.env.ADMIN_DEFAULT_PASSWORD?.trim() || 'Admin@123';
+  const customerPassword =
+    process.env.CUSTOMER_DEFAULT_PASSWORD?.trim() || 'Customer@123';
+  if (
+    process.env.NODE_ENV === 'production' &&
+    !process.env.ADMIN_DEFAULT_PASSWORD?.trim()
+  ) {
+    console.warn(
+      '[Planet Z Mart] Seeding fresh DB without ADMIN_DEFAULT_PASSWORD set. Change the seeded admin password immediately after signing in.'
+    );
+  }
+  const adminPasswordHash = bcrypt.hashSync(adminPassword, 10);
+  const customerPasswordHash = bcrypt.hashSync(customerPassword, 10);
 
   const categories = [
     {

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
 import { db } from '../database/db';
+import { publicWriteRateLimiter } from '../middleware/auth';
 
 export const storeRouter = Router();
 
@@ -36,8 +37,8 @@ storeRouter.post('/validate-promo', (req, res) => {
   });
 });
 
-storeRouter.post('/newsletter', (req, res) => {
-  const email = String(req.body?.email ?? '').trim().toLowerCase();
+storeRouter.post('/newsletter', publicWriteRateLimiter, (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase().slice(0, 160);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     res.status(400).json({ error: 'Please enter a valid email address.' });
     return;
@@ -62,12 +63,12 @@ storeRouter.post('/newsletter', (req, res) => {
   });
 });
 
-storeRouter.post('/contact', (req, res) => {
+storeRouter.post('/contact', publicWriteRateLimiter, (req, res) => {
   const { name, email, subject, message, productId, productName } = req.body ?? {};
-  const cleanName = String(name ?? '').trim();
-  const cleanEmail = String(email ?? '').trim().toLowerCase();
-  const cleanSubject = String(subject ?? 'Store Inquiry').trim();
-  const cleanMessage = String(message ?? '').trim();
+  const cleanName = String(name ?? '').trim().slice(0, 100);
+  const cleanEmail = String(email ?? '').trim().toLowerCase().slice(0, 160);
+  const cleanSubject = String(subject ?? 'Store Inquiry').trim().slice(0, 140);
+  const cleanMessage = String(message ?? '').trim().slice(0, 3000);
 
   if (cleanName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanMessage.length < 5) {
     res.status(400).json({ error: 'Please fill in your name, valid email, and message.' });
@@ -81,8 +82,8 @@ storeRouter.post('/contact', (req, res) => {
       email: cleanEmail,
       subject: cleanSubject,
       message: cleanMessage,
-      productId: productId ? String(productId).trim() : null,
-      productName: productName ? String(productName).trim() : null,
+      productId: productId ? String(productId).trim().slice(0, 80) : null,
+      productName: productName ? String(productName).trim().slice(0, 160) : null,
       status: 'new',
       createdAt: new Date().toISOString(),
     });

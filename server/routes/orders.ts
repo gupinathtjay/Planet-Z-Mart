@@ -219,6 +219,25 @@ ordersRouter.patch('/:id/status', requireAdmin, (req, res) => {
             }
           }
         }
+        // Re-deduct stock if reopening a previously cancelled order
+        if (order.orderStatus === 'cancelled' && orderStatus !== 'cancelled') {
+          for (const item of order.items) {
+            const prod = draft.products.find((p) => p.id === item.productId);
+            if (prod && prod.stock < item.quantity) {
+              throw new Error(
+                `Insufficient stock for "${prod.name}" to reopen this order (available: ${prod.stock}).`
+              );
+            }
+          }
+          for (const item of order.items) {
+            const prod = draft.products.find((p) => p.id === item.productId);
+            if (prod) {
+              prod.stock -= item.quantity;
+              prod.salesCount += item.quantity;
+              if (prod.stock === 0) prod.isAvailable = false;
+            }
+          }
+        }
         order.orderStatus = orderStatus;
       }
 

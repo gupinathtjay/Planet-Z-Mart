@@ -484,39 +484,56 @@ async function fetchSafeHtmlDocument(
 
 async function downloadRemoteImageToUploads(
   imageUrl: string,
-  uploadsDir: string
+  uploadsDir: string,
+  maxRedirects = 3
 ): Promise<string | null> {
   const checked = validatePublicProductUrl(imageUrl);
   if (!checked.valid) return null;
 
+  let currentUrl = checked.url;
   try {
-    await assertPublicDnsHost(checked.url.hostname);
-    const res = await fetch(checked.url.toString(), {
-      method: 'GET',
-      redirect: 'follow',
-      signal: AbortSignal.timeout(8_000),
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
-        Accept: 'image/webp,image/png,image/jpeg,*/*;q=0.8',
-      },
-    });
-    if (!res.ok) return null;
-    const ct = (res.headers.get('content-type') || '').toLowerCase();
-    let ext = '';
-    if (ct.includes('image/jpeg') || ct.includes('image/jpg')) ext = '.jpg';
-    else if (ct.includes('image/png')) ext = '.png';
-    else if (ct.includes('image/webp')) ext = '.webp';
-    else return null;
+    for (let hop = 0; hop <= maxRedirects; hop++) {
+      await assertPublicDnsHost(currentUrl.hostname);
+      const res = await fetch(currentUrl.toString(), {
+        method: 'GET',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(8_000),
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+          Accept: 'image/webp,image/png,image/jpeg,*/*;q=0.8',
+        },
+      });
 
-    const arrBuf = await res.arrayBuffer();
-    if (arrBuf.byteLength < 2048 || arrBuf.byteLength > 5 * 1024 * 1024) {
-      return null;
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get('location');
+        if (!loc) return null;
+        const nextValidated = validatePublicProductUrl(
+          new URL(loc, currentUrl.toString()).toString()
+        );
+        if (!nextValidated.valid) return null;
+        currentUrl = nextValidated.url;
+        continue;
+      }
+
+      if (!res.ok) return null;
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      let ext = '';
+      if (ct.includes('image/jpeg') || ct.includes('image/jpg')) ext = '.jpg';
+      else if (ct.includes('image/png')) ext = '.png';
+      else if (ct.includes('image/webp')) ext = '.webp';
+      else return null;
+
+      const arrBuf = await res.arrayBuffer();
+      if (arrBuf.byteLength < 2048 || arrBuf.byteLength > 5 * 1024 * 1024) {
+        return null;
+      }
+
+      const filename = `pzm-url-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
+      await fs.writeFile(path.join(uploadsDir, filename), Buffer.from(arrBuf));
+      return `/uploads/${filename}`;
     }
-
-    const filename = `pzm-url-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
-    await fs.writeFile(path.join(uploadsDir, filename), Buffer.from(arrBuf));
-    return `/uploads/${filename}`;
+    return null;
   } catch {
     return null;
   }

@@ -11,6 +11,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { ProductCarousel } from '../components/ProductCarousel';
 import { storeApi } from '../services/api';
+import { sanitizeHref } from '../utils/commerce';
 
 export const HomePage: React.FC = () => {
   const { products, categories, promotions, testimonials, user, navigate } = useStore();
@@ -297,7 +298,7 @@ export const HomePage: React.FC = () => {
               <div className="pt-2">
                 <button
                   type="button"
-                  onClick={() => navigate(activePromo.ctaLink || '/shop')}
+                  onClick={() => navigate(sanitizeHref(activePromo.ctaLink, '/shop'))}
                   className="px-6 py-3 bg-[#C59B27] hover:bg-[#D9B64E] text-[#070C1A] text-sm font-bold rounded-md inline-flex items-center gap-2 transition-colors"
                 >
                   <span>{activePromo.ctaLabel || 'Shop Now'}</span>
