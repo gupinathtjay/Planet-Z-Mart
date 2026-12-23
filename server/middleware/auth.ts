@@ -21,7 +21,7 @@ function getJwtSecret(): string {
     if (existing.length >= 32) return existing;
   }
   const created = crypto.randomBytes(32).toString('hex');
-  fs.writeFileSync(secretPath, created, 'utf-8');
+  fs.writeFileSync(secretPath, created, { encoding: 'utf-8', mode: 0o600 });
   return created;
 }
 
@@ -42,7 +42,7 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export function signAuthToken(payload: AuthTokenPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign(payload, JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
 }
 
 function extractToken(req: Request): string | null {
@@ -64,7 +64,9 @@ export function optionalAuth(
     return;
   }
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as AuthTokenPayload;
+    const decoded = jwt.verify(token, JWT_SECRET, {
+      algorithms: ['HS256'],
+    }) as AuthTokenPayload;
     const user = db.read().users.find((u) => u.id === decoded.userId);
     if (user && user.isActive) {
       req.authUser = {
@@ -91,7 +93,9 @@ export function requireAuth(
     return;
   }
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as AuthTokenPayload;
+    const decoded = jwt.verify(token, JWT_SECRET, {
+      algorithms: ['HS256'],
+    }) as AuthTokenPayload;
     const user = db.read().users.find((u) => u.id === decoded.userId);
     if (!user || !user.isActive) {
       res.status(401).json({ error: 'Account is inactive or no longer exists.' });

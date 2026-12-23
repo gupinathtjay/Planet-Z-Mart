@@ -376,6 +376,7 @@ adminRouter.put('/settings', (req, res) => {
           description: String(pm.description ?? '').trim(),
           instructions: String(pm.instructions ?? '').trim(),
           enabled: Boolean(pm.enabled),
+          isIntegratedGateway: false,
         }))
         .filter((pm: { name: string }) => pm.name.length > 0);
     }

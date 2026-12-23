@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Lock, Tag } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ordersApi, storeApi } from '../services/api';
@@ -43,6 +43,11 @@ export const CheckoutPage: React.FC = () => {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const idempotencyKeyRef = useRef<string>(
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `ordkey-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
 
   useEffect(() => {
     if (user && !customerEmail) setCustomerEmail(user.email);
@@ -106,24 +111,31 @@ export const CheckoutPage: React.FC = () => {
     setSubmitting(true);
 
     try {
-      const res = await ordersApi.create({
-        customerName,
-        customerPhone,
-        customerEmail,
-        deliveryAddress,
-        city,
-        deliveryInstructions,
-        paymentMethod,
-        paymentReference: paymentMethod === 'cod' ? '' : paymentReference,
-        promoCode: appliedPromo?.code,
-        items: cart.map((item) => ({
-          productId: item.productId,
-          quantity: item.quantity,
-          selectedColor: item.selectedColor,
-        })),
-      });
+      const res = await ordersApi.create(
+        {
+          customerName,
+          customerPhone,
+          customerEmail,
+          deliveryAddress,
+          city,
+          deliveryInstructions,
+          paymentMethod,
+          paymentReference: paymentMethod === 'cod' ? '' : paymentReference,
+          promoCode: appliedPromo?.code,
+          items: cart.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            selectedColor: item.selectedColor,
+          })),
+        },
+        idempotencyKeyRef.current
+      );
 
       clearCart();
+      idempotencyKeyRef.current =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `ordkey-${Date.now()}-${Math.random().toString(36).slice(2)}`;
       await refreshStoreData();
       navigate(`/order-confirmation/${res.order.orderNumber}`);
     } catch (err) {
@@ -294,6 +306,7 @@ export const CheckoutPage: React.FC = () => {
               <textarea
                 id="checkout-instructions"
                 rows={2}
+                maxLength={500}
                 value={deliveryInstructions}
                 onChange={(e) => setDeliveryInstructions(e.target.value)}
                 placeholder="Preferred time window, gate note, or landmark"
@@ -358,6 +371,7 @@ export const CheckoutPage: React.FC = () => {
                     id="payment-ref"
                     type="text"
                     required
+                    maxLength={80}
                     value={paymentReference}
                     onChange={(e) => setPaymentReference(e.target.value)}
                     placeholder="Enter TrxID or Bank Reference"

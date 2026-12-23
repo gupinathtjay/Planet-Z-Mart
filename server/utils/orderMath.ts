@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import type { OrderItem, Product, Promotion, StoreSettings } from '../../src/types/store';
 
 export interface RequestedOrderLine {
@@ -15,6 +16,9 @@ export interface OrderCalculationResult {
   stockUpdates: { productId: string; newStock: number; newSalesCount: number }[];
 }
 
+const MAX_ORDER_LINES = 50;
+const MAX_LINE_QUANTITY = 999;
+
 export function buildAuthoritativeOrder(params: {
   requestedItems: RequestedOrderLine[];
   products: Product[];
@@ -26,19 +30,33 @@ export function buildAuthoritativeOrder(params: {
   if (!Array.isArray(params.requestedItems) || params.requestedItems.length === 0) {
     throw new Error('Your order must contain at least one item.');
   }
+  if (params.requestedItems.length > MAX_ORDER_LINES) {
+    throw new Error(`Orders cannot contain more than ${MAX_ORDER_LINES} line items.`);
+  }
 
   // Merge duplicate product+color lines before validating stock
   const merged = new Map<string, RequestedOrderLine>();
   for (const line of params.requestedItems) {
-    if (!line.productId || !Number.isInteger(line.quantity) || line.quantity < 1) {
+    if (!line || typeof line !== 'object' || typeof line.productId !== 'string') {
+      throw new Error('Invalid order item.');
+    }
+    const productId = line.productId.trim();
+    if (!productId || !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > MAX_LINE_QUANTITY) {
       throw new Error('Invalid product quantity requested.');
     }
-    const key = `${line.productId}::${line.selectedColor ?? ''}`;
+    const selectedColor =
+      typeof line.selectedColor === 'string'
+        ? line.selectedColor.trim().slice(0, 60) || undefined
+        : undefined;
+    const key = `${productId}::${selectedColor ?? ''}`;
     const existing = merged.get(key);
     if (existing) {
+      if (existing.quantity + line.quantity > MAX_LINE_QUANTITY) {
+        throw new Error('Invalid product quantity requested.');
+      }
       existing.quantity += line.quantity;
     } else {
-      merged.set(key, { ...line });
+      merged.set(key, { productId, quantity: line.quantity, selectedColor });
     }
   }
 
@@ -58,6 +76,9 @@ export function buildAuthoritativeOrder(params: {
     const product = productMap.get(productId);
     if (!product) {
       throw new Error(`Product not found: ${productId}`);
+    }
+    if (!Number.isFinite(product.price) || product.price <= 0) {
+      throw new Error(`${product.name} is temporarily unavailable for ordering.`);
     }
     if (!product.isAvailable || product.stock <= 0) {
       throw new Error(`${product.name} is currently out of stock.`);
@@ -79,7 +100,7 @@ export function buildAuthoritativeOrder(params: {
 
   for (const line of merged.values()) {
     const product = productMap.get(line.productId)!;
-    const lineTotal = product.price * line.quantity;
+    const lineTotal = Math.round(product.price * line.quantity);
     subtotal += lineTotal;
     orderItems.push({
       productId: product.id,
@@ -94,7 +115,7 @@ export function buildAuthoritativeOrder(params: {
   }
 
   let discountAmount = 0;
-  const trimmedCode = (params.promoCode ?? '').trim().toUpperCase();
+  const trimmedCode = String(params.promoCode ?? '').trim().toUpperCase().slice(0, 40);
   if (trimmedCode) {
     const matchingPromo = params.promotions.find(
       (promo) =>
@@ -114,12 +135,12 @@ export function buildAuthoritativeOrder(params: {
     params.storeSettings.freeDeliveryThreshold > 0 &&
     netSubtotal >= params.storeSettings.freeDeliveryThreshold;
 
-  const normalizedCity = params.city.trim().toLowerCase();
+  const normalizedCity = String(params.city ?? '').trim().toLowerCase();
   const deliveryCharge = qualifiesFree
     ? 0
     : normalizedCity === 'dhaka'
-      ? params.storeSettings.deliveryChargeDhaka
-      : params.storeSettings.deliveryChargeOutside;
+      ? Math.max(0, Math.round(params.storeSettings.deliveryChargeDhaka))
+      : Math.max(0, Math.round(params.storeSettings.deliveryChargeOutside));
 
   return {
     items: orderItems,
@@ -135,6 +156,15 @@ export function generateOrderNumber(date = new Date()): string {
   const y = date.getUTCFullYear();
   const m = String(date.getUTCMonth() + 1).padStart(2, '0');
   const d = String(date.getUTCDate()).padStart(2, '0');
-  const suffix = Math.floor(1000 + Math.random() * 9000);
+  const suffix = crypto.randomInt(1000, 10000);
   return `PZM-${y}${m}${d}-${suffix}`;
+}
+
+export function maskCustomerName(fullName: string): string {
+  const parts = String(fullName ?? '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'Customer';
+  if (parts.length === 1) {
+    return parts[0].length <= 2 ? parts[0] : `${parts[0].slice(0, 2)}***`;
+  }
+  return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
 }

@@ -181,20 +181,24 @@ export const authApi = {
 };
 
 export const ordersApi = {
-  create: (payload: {
-    customerName: string;
-    customerPhone: string;
-    customerEmail: string;
-    deliveryAddress: string;
-    city: string;
-    deliveryInstructions: string;
-    paymentMethod: string;
-    paymentReference?: string;
-    promoCode?: string;
-    items: { productId: string; quantity: number; selectedColor?: string }[];
-  }) =>
-    apiRequest<{ order: Order }>('/api/orders', {
+  create: (
+    payload: {
+      customerName: string;
+      customerPhone: string;
+      customerEmail: string;
+      deliveryAddress: string;
+      city: string;
+      deliveryInstructions: string;
+      paymentMethod: string;
+      paymentReference?: string;
+      promoCode?: string;
+      items: { productId: string; quantity: number; selectedColor?: string }[];
+    },
+    idempotencyKey?: string
+  ) =>
+    apiRequest<{ order: Order; deduplicated?: boolean }>('/api/orders', {
       method: 'POST',
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
       body: JSON.stringify(payload),
     }),
   myOrders: () => apiRequest<{ orders: Order[] }>('/api/orders/my'),

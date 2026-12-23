@@ -2319,6 +2319,46 @@ export const AdminDashboardPage: React.FC = () => {
                 {formatBDT(selectedOrder.totalAmount)}
               </span>
             </div>
+            {(selectedOrder.statusHistory?.length || selectedOrder.paymentStatusHistory?.length) ? (
+              <div className="border-t border-slate-200 pt-3 space-y-2 text-[11px] text-slate-600">
+                {selectedOrder.paymentStatusHistory && selectedOrder.paymentStatusHistory.length > 0 && (
+                  <div>
+                    <p className="font-semibold text-[#0B132B] mb-1">Payment Status History</p>
+                    <ul className="space-y-1">
+                      {selectedOrder.paymentStatusHistory.map((entry, idx) => (
+                        <li key={idx} className="flex justify-between gap-2">
+                          <span className="capitalize">
+                            {entry.previousStatus ? `${entry.previousStatus.replace('_', ' ')} → ` : ''}
+                            <strong>{entry.newStatus.replace('_', ' ')}</strong>
+                          </span>
+                          <span className="text-slate-400">
+                            {new Date(entry.changedAt).toLocaleString()}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {selectedOrder.statusHistory && selectedOrder.statusHistory.length > 0 && (
+                  <div>
+                    <p className="font-semibold text-[#0B132B] mb-1">Order Status History</p>
+                    <ul className="space-y-1">
+                      {selectedOrder.statusHistory.map((entry, idx) => (
+                        <li key={idx} className="flex justify-between gap-2">
+                          <span className="capitalize">
+                            {entry.previousStatus ? `${getOrderStatusLabel(entry.previousStatus)} → ` : ''}
+                            <strong>{getOrderStatusLabel(entry.newStatus)}</strong>
+                          </span>
+                          <span className="text-slate-400">
+                            {new Date(entry.changedAt).toLocaleString()}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ) : null}
           </div>
         </div>
       )}

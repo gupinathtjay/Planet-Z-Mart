@@ -116,6 +116,20 @@ export interface OrderItem {
   lineTotal: number;
 }
 
+export interface OrderStatusHistoryEntry {
+  previousStatus: OrderStatus | null;
+  newStatus: OrderStatus;
+  changedBy: string;
+  changedAt: string;
+}
+
+export interface PaymentStatusHistoryEntry {
+  previousStatus: PaymentStatus | null;
+  newStatus: PaymentStatus;
+  changedBy: string;
+  changedAt: string;
+}
+
 export interface Order {
   id: string;
   orderNumber: string;
@@ -135,6 +149,9 @@ export interface Order {
   discountAmount: number;
   deliveryCharge: number;
   totalAmount: number;
+  idempotencyKey?: string;
+  statusHistory?: OrderStatusHistoryEntry[];
+  paymentStatusHistory?: PaymentStatusHistoryEntry[];
   createdAt: string;
   updatedAt: string;
 }
