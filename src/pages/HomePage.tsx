@@ -145,7 +145,7 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
           <a
-            href="/shop?featured=true"
+            href="/shop"
             onClick={(e) => {
               e.preventDefault();
               navigate('/shop');
