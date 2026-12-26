@@ -189,11 +189,11 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
         ))}
       </div>
 
-      {/* Navigation Arrows & Subtle Pagination Indicators */}
-      <div className="mt-5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 min-h-[24px]" aria-label="Carousel pagination">
-          {totalPages > 1 &&
-            Array.from({ length: totalPages }).map((_, idx) => {
+      {/* Navigation Arrows & Subtle Pagination Indicators — only when multiple pages exist */}
+      {totalPages > 1 && (
+        <div className="mt-5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-1.5 min-h-[24px]" aria-label="Carousel pagination">
+            {Array.from({ length: totalPages }).map((_, idx) => {
               const isCurrent = idx === activePage;
               return (
                 <button
@@ -210,29 +210,30 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
                 />
               );
             })}
-        </div>
+          </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handlePrev}
-            disabled={!canScrollPrev && activePage === 0}
-            aria-label={`Previous ${ariaLabel}`}
-            className="w-10 h-10 rounded-md border border-slate-200 bg-white text-[#0B132B] flex items-center justify-center transition-colors hover:border-[#C59B27] hover:bg-[#0B132B] hover:text-[#D9B64E] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-[#0B132B] disabled:hover:border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B132B]"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            disabled={!canScrollNext && activePage >= totalPages - 1}
-            aria-label={`Next ${ariaLabel}`}
-            className="w-10 h-10 rounded-md border border-slate-200 bg-white text-[#0B132B] flex items-center justify-center transition-colors hover:border-[#C59B27] hover:bg-[#0B132B] hover:text-[#D9B64E] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-[#0B132B] disabled:hover:border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B132B]"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handlePrev}
+              disabled={!canScrollPrev && activePage === 0}
+              aria-label={`Previous ${ariaLabel}`}
+              className="w-10 h-10 rounded-md border border-slate-200 bg-white text-[#0B132B] flex items-center justify-center transition-colors hover:border-[#C59B27] hover:bg-[#0B132B] hover:text-[#D9B64E] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-[#0B132B] disabled:hover:border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B132B]"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              disabled={!canScrollNext && activePage >= totalPages - 1}
+              aria-label={`Next ${ariaLabel}`}
+              className="w-10 h-10 rounded-md border border-slate-200 bg-white text-[#0B132B] flex items-center justify-center transition-colors hover:border-[#C59B27] hover:bg-[#0B132B] hover:text-[#D9B64E] disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-[#0B132B] disabled:hover:border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B132B]"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

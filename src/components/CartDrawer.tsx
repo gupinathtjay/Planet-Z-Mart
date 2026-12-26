@@ -146,7 +146,7 @@ export const CartDrawer: React.FC = () => {
                         type="button"
                         onClick={() => removeFromCart(item.productId, item.selectedColor)}
                         aria-label={`Remove ${item.name}`}
-                        className="text-slate-400 hover:text-red-600 p-1 shrink-0"
+                        className="text-slate-400 hover:text-red-600 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-md hover:bg-red-50 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B132B]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -158,7 +158,7 @@ export const CartDrawer: React.FC = () => {
                     </p>
 
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="inline-flex items-center border border-slate-200 rounded-md">
+                      <div className="inline-flex items-center border border-slate-200 rounded-md overflow-hidden">
                         <button
                           type="button"
                           onClick={() =>
@@ -169,7 +169,7 @@ export const CartDrawer: React.FC = () => {
                             )
                           }
                           aria-label={`Decrease quantity of ${item.name}`}
-                          className="p-1.5 text-slate-600 hover:text-[#0B132B]"
+                          className="min-w-[32px] min-h-[32px] flex items-center justify-center text-slate-600 hover:text-[#0B132B] hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B132B]"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -187,7 +187,7 @@ export const CartDrawer: React.FC = () => {
                             )
                           }
                           aria-label={`Increase quantity of ${item.name}`}
-                          className="p-1.5 text-slate-600 hover:text-[#0B132B] disabled:opacity-40"
+                          className="min-w-[32px] min-h-[32px] flex items-center justify-center text-slate-600 hover:text-[#0B132B] hover:bg-slate-50 transition-colors disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B132B]"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>

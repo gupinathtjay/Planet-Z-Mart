@@ -1,4 +1,5 @@
 import React from 'react';
+import { X } from 'lucide-react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
@@ -51,7 +52,7 @@ const NotFoundPage: React.FC = () => {
 };
 
 const AppRouter: React.FC = () => {
-  const { currentPath, loading, toastMessage } = useStore();
+  const { currentPath, loading, toastMessage, clearToast } = useStore();
   const pathname = currentPath.split('?')[0];
 
   const renderPage = () => {
@@ -109,9 +110,15 @@ const AppRouter: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#0B132B]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:px-4 focus:py-2 focus:bg-[#0B132B] focus:text-white focus:text-xs focus:font-semibold focus:rounded-md focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         {loading ? (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8 animate-pulse">
             <div className="h-64 bg-slate-200 rounded-lg" />
@@ -136,9 +143,17 @@ const AppRouter: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="print:hidden fixed bottom-5 right-5 z-50 bg-[#0B132B] text-white px-4 py-3 rounded-md shadow-lg border border-white/15 text-xs font-medium max-w-sm"
+          className="print:hidden fixed bottom-5 left-5 right-5 sm:right-auto z-[60] bg-[#0B132B] text-white pl-4 pr-2 py-2.5 rounded-md shadow-xl border border-white/15 text-xs font-medium max-w-sm flex items-center gap-3"
         >
-          {toastMessage}
+          <span className="line-clamp-2 flex-1 leading-snug">{toastMessage}</span>
+          <button
+            type="button"
+            onClick={clearToast}
+            aria-label="Dismiss notification"
+            className="w-6 h-6 shrink-0 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D9B64E]"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
     </div>

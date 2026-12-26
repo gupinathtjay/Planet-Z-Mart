@@ -115,14 +115,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             )}
           </div>
 
-          <h3 className="text-base font-semibold text-[#0B132B] leading-snug mb-1">
+          <h3 className="text-base font-semibold text-[#0B132B] leading-snug mb-1 min-h-[2.75rem]">
             <a
               href={`/product/${product.slug}`}
               onClick={(e) => {
                 e.preventDefault();
                 navigate(`/product/${product.slug}`);
               }}
-              className="hover:text-[#9A6F08] transition-colors"
+              title={product.name}
+              className="hover:text-[#9A6F08] transition-colors line-clamp-2"
             >
               {product.name}
             </a>

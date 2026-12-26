@@ -120,10 +120,14 @@ export const ContactPage: React.FC = () => {
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="contact-name"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Your Name *
               </label>
               <input
+                id="contact-name"
                 type="text"
                 required
                 value={name}
@@ -132,10 +136,14 @@ export const ContactPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="contact-email"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Email Address *
               </label>
               <input
+                id="contact-email"
                 type="email"
                 required
                 value={email}
@@ -146,10 +154,14 @@ export const ContactPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="contact-subject"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
               Subject
             </label>
             <input
+              id="contact-subject"
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
@@ -159,10 +171,14 @@ export const ContactPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="contact-message"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
               Message *
             </label>
             <textarea
+              id="contact-message"
               required
               rows={4}
               value={message}

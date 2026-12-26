@@ -41,6 +41,7 @@ interface StoreContextValue {
   setQuickViewProduct: (product: Product | null) => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
+  clearToast: () => void;
   addToCart: (product: Product, quantity?: number, selectedColor?: string) => void;
   updateCartQuantity: (productId: string, selectedColor: string | undefined, qty: number) => void;
   removeFromCart: (productId: string, selectedColor?: string) => void;
@@ -95,9 +96,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const toastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToastMessage(null);
+  }, []);
+
   const showToast = useCallback((msg: string) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(msg);
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
+      toastTimerRef.current = null;
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 3200);
   }, []);
@@ -393,6 +408,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setQuickViewProduct,
         toastMessage,
         showToast,
+        clearToast,
         addToCart,
         updateCartQuantity,
         removeFromCart,

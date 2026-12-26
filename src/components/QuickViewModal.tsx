@@ -132,12 +132,12 @@ export const QuickViewModal: React.FC = () => {
 
           <div className="space-y-3 pt-4 border-t border-slate-100">
             <div className="flex items-center gap-3">
-              <div className="inline-flex items-center border border-slate-200 rounded-md h-10">
+              <div className="inline-flex items-center border border-slate-200 rounded-md h-10 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="px-2.5 h-full text-slate-600 hover:text-[#0B132B]"
+                  className="min-w-[36px] h-full flex items-center justify-center text-slate-600 hover:text-[#0B132B] hover:bg-slate-50 transition-colors"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
@@ -148,7 +148,7 @@ export const QuickViewModal: React.FC = () => {
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(product.stock || 1, q + 1))}
                   aria-label="Increase quantity"
-                  className="px-2.5 h-full text-slate-600 hover:text-[#0B132B]"
+                  className="min-w-[36px] h-full flex items-center justify-center text-slate-600 hover:text-[#0B132B] hover:bg-slate-50 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -170,8 +170,13 @@ export const QuickViewModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
-                aria-label="Toggle wishlist"
-                className={`h-10 w-10 rounded-md border flex items-center justify-center ${
+                aria-label={
+                  isWishlisted
+                    ? `Remove ${product.name} from wishlist`
+                    : `Add ${product.name} to wishlist`
+                }
+                aria-pressed={isWishlisted}
+                className={`h-10 w-10 rounded-md border flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B132B] ${
                   isWishlisted
                     ? 'bg-[#0B132B] text-[#D9B64E] border-[#0B132B]'
                     : 'border-slate-200 text-slate-700 hover:border-slate-400'

@@ -365,6 +365,7 @@ export const AccountPage: React.FC = () => {
             </h2>
             <input
               type="text"
+              aria-label="Address label"
               placeholder="Label (e.g. Home, Office)"
               value={addrLabel}
               onChange={(e) => setAddrLabel(e.target.value)}
@@ -373,6 +374,7 @@ export const AccountPage: React.FC = () => {
             <input
               type="text"
               required
+              aria-label="Recipient name"
               placeholder="Recipient Name"
               value={addrRecipient}
               onChange={(e) => setAddrRecipient(e.target.value)}
@@ -381,6 +383,7 @@ export const AccountPage: React.FC = () => {
             <input
               type="tel"
               required
+              aria-label="Delivery phone number"
               placeholder="Phone Number"
               value={addrPhone}
               onChange={(e) => setAddrPhone(e.target.value)}
@@ -389,6 +392,7 @@ export const AccountPage: React.FC = () => {
             <input
               type="text"
               required
+              aria-label="Street or area address"
               placeholder="Street / Area Address"
               value={addrStreet}
               onChange={(e) => setAddrStreet(e.target.value)}
@@ -398,6 +402,7 @@ export const AccountPage: React.FC = () => {
               <input
                 type="text"
                 required
+                aria-label="City"
                 placeholder="City"
                 value={addrCity}
                 onChange={(e) => setAddrCity(e.target.value)}
@@ -405,6 +410,7 @@ export const AccountPage: React.FC = () => {
               />
               <input
                 type="text"
+                aria-label="Postal code"
                 placeholder="Postal Code"
                 value={addrPostal}
                 onChange={(e) => setAddrPostal(e.target.value)}
@@ -431,10 +437,14 @@ export const AccountPage: React.FC = () => {
             <span>Profile &amp; Password</span>
           </h2>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="profile-name"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
               Full Name
             </label>
             <input
+              id="profile-name"
               type="text"
               required
               value={profileName}
@@ -443,10 +453,14 @@ export const AccountPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="profile-phone"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
               Phone Number
             </label>
             <input
+              id="profile-phone"
               type="tel"
               value={profilePhone}
               onChange={(e) => setProfilePhone(e.target.value)}
@@ -459,6 +473,7 @@ export const AccountPage: React.FC = () => {
             </p>
             <input
               type="password"
+              aria-label="Current password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Current Password"
@@ -466,6 +481,7 @@ export const AccountPage: React.FC = () => {
             />
             <input
               type="password"
+              aria-label="New password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="New Password (min 6 chars)"

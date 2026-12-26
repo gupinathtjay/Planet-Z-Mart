@@ -109,7 +109,7 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={() => setShowAnnouncement(false)}
               aria-label="Dismiss announcement"
-              className="text-slate-400 hover:text-[#D9B64E] transition-colors p-1 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D9B64E]"
+              className="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-[#D9B64E] transition-colors rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D9B64E]"
             >
               <X className="w-3.5 h-3.5" />
             </button>

@@ -417,13 +417,17 @@ export const CheckoutPage: React.FC = () => {
 
           {/* Promo Code */}
           <div className="pt-3 border-t border-slate-200 space-y-2">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label
+              htmlFor="checkout-promo"
+              className="block text-xs font-semibold text-slate-700"
+            >
               Promo Code
             </label>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Tag className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
+                  id="checkout-promo"
                   type="text"
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value)}

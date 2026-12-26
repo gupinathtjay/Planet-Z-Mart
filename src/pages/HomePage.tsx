@@ -31,6 +31,11 @@ export const HomePage: React.FC = () => {
     .sort((a, b) => b.salesCount - a.salesCount)
     .slice(0, 4);
 
+  const isDuplicateSingleBestSeller =
+    bestSellers.length === 1 &&
+    featuredProducts.length === 1 &&
+    bestSellers[0].id === featuredProducts[0].id;
+
   const activePromo = promotions[0];
   const visibleTestimonials = testimonials.filter(
     (t) => !t.isDemo || import.meta.env.DEV
@@ -244,7 +249,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* F. Best Sellers Section */}
-      {bestSellers.length > 0 && (
+      {bestSellers.length > 0 && !isDuplicateSingleBestSeller && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>

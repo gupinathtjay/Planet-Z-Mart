@@ -252,7 +252,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ slug }) 
                 <span className="font-mono">{product.sku}</span>
               </div>
 
-              <h1 className="font-display text-3xl font-bold text-[#0B132B] leading-tight">
+              <h1 className="font-display text-xl sm:text-2xl lg:text-[26px] font-bold text-[#0B132B] leading-snug">
                 {product.name}
               </h1>
 
@@ -368,8 +368,9 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ slug }) 
                 <button
                   type="button"
                   onClick={() => toggleWishlist(product.id)}
-                  aria-label="Add to wishlist"
-                  className={`h-11 w-11 rounded-md border flex items-center justify-center ${
+                  aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                  aria-pressed={isWishlisted}
+                  className={`h-11 w-11 rounded-md border flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B132B] ${
                     isWishlisted
                       ? 'bg-[#0B132B] text-[#D9B64E] border-[#0B132B]'
                       : 'border-slate-300 text-slate-700 hover:border-slate-400'
@@ -585,10 +586,14 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ slug }) 
           <h3 className="text-base font-bold text-[#0B132B]">Write a Product Review</h3>
           {!user && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="review-name"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Your Name
               </label>
               <input
+                id="review-name"
                 type="text"
                 required
                 value={reviewName}
@@ -599,13 +604,17 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ slug }) 
             </div>
           )}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="review-rating"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
               Rating
             </label>
             <select
+              id="review-rating"
               value={reviewRating}
               onChange={(e) => setReviewRating(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm"
+              className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm bg-white"
             >
               <option value={5}>5 — Excellent</option>
               <option value={4}>4 — Very Good</option>
@@ -615,10 +624,14 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ slug }) 
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="review-comment"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
               Review
             </label>
             <textarea
+              id="review-comment"
               required
               rows={3}
               value={reviewComment}
@@ -652,32 +665,50 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ slug }) 
           <form onSubmit={handleQuestionSubmit} className="space-y-3">
             {!user && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  required
-                  value={askName}
-                  onChange={(e) => setAskName(e.target.value)}
-                  placeholder="Your Name *"
-                  className="px-3.5 py-2 border border-slate-300 rounded-md text-sm"
-                />
-                <input
-                  type="email"
-                  required
-                  value={askEmail}
-                  onChange={(e) => setAskEmail(e.target.value)}
-                  placeholder="Your Email *"
-                  className="px-3.5 py-2 border border-slate-300 rounded-md text-sm"
-                />
+                <div>
+                  <label htmlFor="ask-name" className="sr-only">
+                    Your Name
+                  </label>
+                  <input
+                    id="ask-name"
+                    type="text"
+                    required
+                    value={askName}
+                    onChange={(e) => setAskName(e.target.value)}
+                    placeholder="Your Name *"
+                    className="w-full px-3.5 py-2 border border-slate-300 rounded-md text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="ask-email" className="sr-only">
+                    Your Email
+                  </label>
+                  <input
+                    id="ask-email"
+                    type="email"
+                    required
+                    value={askEmail}
+                    onChange={(e) => setAskEmail(e.target.value)}
+                    placeholder="Your Email *"
+                    className="w-full px-3.5 py-2 border border-slate-300 rounded-md text-sm"
+                  />
+                </div>
               </div>
             )}
-            <textarea
-              required
-              rows={3}
-              value={askMessage}
-              onChange={(e) => setAskMessage(e.target.value)}
-              placeholder={`Ask a question about ${product.name}...`}
-              className="w-full px-3.5 py-2 border border-slate-300 rounded-md text-sm"
-            />
+            <div>
+              <label htmlFor="ask-message" className="sr-only">
+                Your Question About {product.name}
+              </label>
+              <textarea
+                id="ask-message"
+                required
+                rows={3}
+                value={askMessage}
+                onChange={(e) => setAskMessage(e.target.value)}
+                placeholder={`Ask a question about ${product.name}...`}
+                className="w-full px-3.5 py-2 border border-slate-300 rounded-md text-sm"
+              />
+            </div>
             {askFeedback && (
               <p
                 className={`text-xs inline-flex items-center gap-1.5 ${
